@@ -3,28 +3,33 @@ from typing import Any
 
 
 def intersect_scopes(scopes: Iterable[dict[str, Any]]) -> dict[str, Any] | None:
-    """Return the restrictive intersection; None means the scopes conflict.
+    """Return the restrictive intersection of flat attribute scopes.
 
-    A missing attribute is unrestricted. A present attribute is a constraint.
+    An omitted attribute is unrestricted. A scalar is an exact match; a list
+    is an allow-list. None means that the constraints are mutually exclusive.
     """
     result: dict[str, Any] = {}
     for scope in scopes:
         for key, value in (scope or {}).items():
             values = set(value) if isinstance(value, list) else {value}
+            if not values:
+                return None
             if key not in result:
                 result[key] = sorted(values, key=str) if isinstance(value, list) else value
                 continue
-            current = set(result[key]) if isinstance(result[key], list) else {result[key]}
+            current_value = result[key]
+            current = set(current_value) if isinstance(current_value, list) else {current_value}
             common = current.intersection(values)
             if not common:
                 return None
-            result[key] = sorted(common, key=str) if len(common) > 1 or isinstance(value, list) else next(iter(common))
+            # Keep a scalar when the intersection contains exactly one value.
+            result[key] = next(iter(common)) if len(common) == 1 else sorted(common, key=str)
     return result
 
 
 def expand_group_roles(group_id: int, group_roles: dict[int, set[int]],
                        child_groups: dict[int, set[int]]) -> set[int]:
-    """Resolve roles from nested groups; repeated nodes are ignored to prevent loops."""
+    """Resolve roles in a group and its descendants; tolerate corrupt cycles."""
     roles: set[int] = set()
     visited: set[int] = set()
     pending = [group_id]

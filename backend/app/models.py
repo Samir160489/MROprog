@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
 
@@ -63,6 +63,7 @@ class UserRoleAssignment(Base):
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     approval_reference: Mapped[str | None] = mapped_column(String(255), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    scope_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
 
 
 class AuditEvent(Base):
@@ -131,3 +132,4 @@ class UserGroupMembership(Base):
     valid_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     valid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    scope_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
