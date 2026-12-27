@@ -22,8 +22,9 @@ def intersect_scopes(scopes: Iterable[dict[str, Any]]) -> dict[str, Any] | None:
             common = current.intersection(values)
             if not common:
                 return None
-            # Keep a scalar when the intersection contains exactly one value.
-            result[key] = next(iter(common)) if len(common) == 1 else sorted(common, key=str)
+            # Preserve allow-list representation if either input used a list.
+            keep_list = isinstance(current_value, list) or isinstance(value, list)
+            result[key] = sorted(common, key=str) if keep_list else next(iter(common))
     return result
 
 
