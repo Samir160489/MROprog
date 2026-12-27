@@ -16,8 +16,9 @@ services:
 
   api:
     build: ./backend
-    env_file:
-      - .env
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://mroprog:${POSTGRES_PASSWORD:-mroprog-dev-only}@db:5432/mroprog
     depends_on:
       db:
         condition: service_healthy
